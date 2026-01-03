@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabriel Nathigean | Full Stack Developer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Outfit', 'sans-serif'],
+                        gamer: ['Orbitron', 'sans-serif'],
+                        tech: ['Rajdhani', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#8e44ad', secondary: '#c03990', accent: '#00d2d3', dark: '#1e293b', light: '#64748b',
+                        neonGreen: '#39ff14', neonPurple: '#bc13fe', neonBlue: '#04d9ff', neonRed: '#ff003c'
+                    },
+                    backgroundImage: {
+                        'brand-gradient': 'linear-gradient(135deg, #c03990 0%, #8e44ad 100%)',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 35s linear infinite',
+                        'spin-medium': 'spin 20s linear infinite',
+                        'spin-fast': 'spin 10s linear infinite',
+                        'counter-spin-slow': 'counter-spin 35s linear infinite',
+                        'counter-spin-medium': 'counter-spin 20s linear infinite',
+                        'counter-spin-fast': 'counter-spin 10s linear infinite',
+                        'morph': 'morph 8s ease-in-out infinite alternate',
+                        'glitch': 'glitch 1s linear infinite',
+                        'scanline': 'scanline 8s linear infinite',
+                    },
+                    keyframes: {
+                        'counter-spin': { from: { transform: 'rotate(360deg)' }, to: { transform: 'rotate(0deg)' } },
+                        'morph': {
+                            '0%': { borderRadius: '40% 60% 70% 30% / 40% 50% 60% 50%' },
+                            '100%': { borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' }
+                        },
+                        'glitch': {
+                            '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                            '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                            '62%': { transform: 'translate(0,0) skew(5deg)' }
+                        },
+                        'explode': {
+                            '0%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.5)', opacity: '0.8' },
+                            '100%': { transform: 'scale(2)', opacity: '0' }
+                        },
+                        'scanline': {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- CSS GERAL --- */
+        .bg-grid {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        .dark .bg-grid {
+            background-color: #0f172a;
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .typing-cursor::after { content: '|'; animation: blink 1s step-start infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- TELEPORTE --- */
+        #teleport-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #fff; z-index: 99998;
+            pointer-events: none; opacity: 0; transform: scale(0); transition: transform 0.8s ease-in, opacity 0.5s ease-in; border-radius: 50%;
+        }
+        #teleport-layer.active { opacity: 1; transform: scale(3); }
+        
+        .warp-speed {
+            position: fixed; top: 50%; left: 50%; width: 0; height: 0;
+            box-shadow: 0 0 0 0 rgba(142, 68, 173, 0); border-radius: 50%; z-index: 99999; 
+            transition: all 0.6s cubic-bezier(0.1, 0.7, 1.0, 0.1); pointer-events: none;
+        }
+        .warp-speed.active {
+            width: 200vw; height: 200vw; top: -50vw; left: -50vw;
+            box-shadow: inset 0 0 100px 50px rgba(255, 255, 255, 1), 0 0 200px 100px rgba(142, 68, 173, 0.8);
+        }
+
+        /* --- MODAL DE SERVIÇOS (NOVO) --- */
+        .service-modal-backdrop {
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .service-icon-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+
+        /* --- GAME MODE STYLES --- */
+        #game-world { display: none; overflow: hidden; }
+        
+        /* Scanlines CRT */
+        .scanlines {
+            position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+        }
+        .scanline-bar {
+            width: 100%; height: 5px; background: rgba(57, 255, 20, 0.1); opacity: 0.4;
+            position: absolute; z-index: 61; animation: scanline 6s linear infinite; pointer-events: none;
+        }
+
+        /* Retro Floor Grid */
+        .retro-floor {
+            position: fixed; bottom: -50%; left: -50%; width: 200%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(188, 19, 254, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(188, 19, 254, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg);
+            animation: moveGrid 3s linear infinite;
+            z-index: 0;
+            mask-image: linear-gradient(to top, black, transparent);
+        }
+        @keyframes moveGrid { 0% { transform: perspective(500px) rotateX(60deg) translateY(0); } 100% { transform: perspective(500px) rotateX(60deg) translateY(50px); } }
+
+        /* Vignette */
+        .crt-vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: 0 0 150px rgba(0,0,0,0.9) inset; pointer-events: none; z-index: 55;
+        }
+
+        .game-banner {
+            position: relative; height: 200px; background-size: cover; background-position: center;
+            border: 1px solid #333; transition: all 0.2s ease; cursor: pointer; overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+        .game-banner:hover { height: 220px; border-color: var(--theme-color); box-shadow: 0 0 30px var(--theme-color-glow); transform: scale(1.02); }
+        .game-banner::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.9) 100%);
+        }
+        
+        .game-projects-container { max-height: 0; overflow: hidden; transition: max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .game-projects-container.open { max-height: 2000px; }
+        .gamer-card:hover { box-shadow: 0 0 25px rgba(57, 255, 20, 0.4); border-color: #39ff14; transform: translateY(-5px); }
+        
+        .glitch-text:hover { animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite; color: #39ff14; }
+
+        /* Transição */
+        #transition-layer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: black; z-index: 100000; opacity: 0; pointer-events: none;
+            transition: opacity 0.5s ease; display: flex; align-items: center; justify-content: center;
+        }
+        #transition-layer.active { opacity: 1; pointer-events: all; }
+        .loader-glitch { font-family: 'Orbitron', sans-serif; color: #39ff14; font-size: 2rem; animation: glitch 0.3s infinite; }
+
+        /* PREVIEW SCROLLING ANIMATION - CORRIGIDO */
+        #gamer-modal { backdrop-filter: blur(15px); }
+        .scrolling-image { 
+            width: 100%; 
+            display: block; 
+            /* A animação será aplicada via JS para garantir o restart */
+        }
+        
+        @keyframes scrollSite {
+            0% { transform: translateY(0); }
+            10% { transform: translateY(0); }
+            /* 600px é o valor de segurança para compensar a altura do modal e exibir o final da imagem */
+            90% { transform: translateY(calc(-100% + 600px)); } 
+            100% { transform: translateY(calc(-100% + 600px)); }
+        }
+
+    </style>
+</head>
+<body class="bg-grid text-dark dark:text-gray-100 overflow-x-hidden selection:bg-primary selection:text-white relative transition-colors duration-500">
+
+    <audio id="bg-music-gamer" loop>
+        <source src="https://opengameart.org/sites/default/files/Cyberpunk%20Moonlight%20Sonata.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="teleport-layer"></div>
+    <div id="warp-effect" class="warp-speed"></div>
+    <div id="transition-layer"><div class="loader-glitch">SYSTEM OVERRIDE...</div></div>
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-300 dark:bg-purple-900 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-pink-300 dark:bg-pink-900 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+    </div>
+
+    <div id="normal-world">
+        
+        <aside class="hidden xl:flex fixed left-6 top-1/2 -translate-y-1/2 flex-col gap-4 z-50">
+            <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md p-2 rounded-full shadow-lg border border-white/20 dark:border-gray-700 flex flex-col gap-4 items-center py-6">
+                <a href="#" onclick="playSound('click')" class="text-gray-400 hover:text-[#0077b5] text-2xl transition-all hover:scale-110"><i class="fab fa-linkedin"></i></a>
+                <a href="#" onclick="playSound('click')" class="text-gray-400 hover:text-black dark:hover:text-white text-2xl transition-all hover:scale-110"><i class="fab fa-github"></i></a>
+                <a href="#" onclick="playSound('click')" class="text-gray-400 hover:text-[#E1306C] text-2xl transition-all hover:scale-110"><i class="fab fa-instagram"></i></a>
+                <div class="h-10 w-[1px] bg-gray-300 mt-2"></div>
+                <span class="text-xs font-bold text-primary writing-vertical" style="writing-mode: vertical-rl;">Follow Me</span>
+            </div>
+        </aside>
+
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <header class="fixed top-0 left-0 w-full z-40 transition-all duration-300" id="navbar">
+                <div class="max-w-7xl mx-auto px-6 py-4">
+                    <div class="bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-full shadow-sm border border-white/40 dark:border-gray-700 px-6 py-3 flex justify-between items-center">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0); playSound('click')">
+                            <div class="w-10 h-10 rounded-full bg-brand-gradient flex items-center justify-center text-white shadow-lg">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div>
+                                <h1 class="font-bold text-lg text-dark dark:text-white leading-none">Gabriel<span class="text-primary">.dev</span></h1>
+                            </div>
+                        </div>
+                        <nav class="hidden md:block">
+                            <ul class="flex gap-8 font-medium text-sm text-gray-600 dark:text-gray-300 items-center">
+                                <li><a href="#about" onclick="playSound('click')" class="hover:text-primary transition-colors relative group">Sobre Mim</a></li>
+                                <li><a href="#services" onclick="playSound('click')" class="hover:text-primary transition-colors relative group">Serviços</a></li>
+                                <li><a href="#projects" onclick="playSound('click')" class="hover:text-primary transition-colors relative group">Projetos</a></li>
+                                <li>
+                                    <button onclick="toggleGameMode(); playSound('click')" class="flex items-center gap-2 bg-black text-[#39ff14] border border-[#39ff14] px-4 py-1.5 rounded-md font-bold text-xs hover:bg-[#39ff14] hover:text-black transition-all duration-300 shadow-[0_0_10px_rgba(57,255,20,0.3)] animate-pulse" style="font-family: 'Orbitron', sans-serif;">
+                                        <i class="fas fa-gamepad"></i> GAME MODE
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                        <a href="https://wa.me/5587981215180" onclick="playSound('click')" class="hidden sm:flex items-center gap-2 bg-dark dark:bg-white dark:text-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg hover:bg-brand-gradient hover:shadow-purple-500/30 hover:-translate-y-0.5 transition-all duration-300 group">
+                            <i class="fab fa-whatsapp text-lg group-hover:animate-bounce"></i> Fale Comigo
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="pt-24">
+                <section id="about" class="min-h-[85vh] flex flex-col lg:flex-row items-center justify-between py-10 lg:py-0 gap-12 lg:gap-20 overflow-hidden relative h-[800px] lg:h-[700px]">
+                    <div class="flex-1 text-center lg:text-left z-10 reveal active mt-10 lg:mt-0">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 dark:bg-purple-900/30 border border-purple-100 dark:border-purple-800 rounded-full mb-6">
+                            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            <span class="text-xs font-bold text-primary tracking-wide uppercase">Open to Work</span>
+                        </div>
+                        <h1 class="text-5xl lg:text-7xl font-extrabold text-slate-800 dark:text-white mb-6 leading-tight">
+                            Olá, eu sou <br>
+                            <span class="text-transparent bg-clip-text bg-brand-gradient">Gabriel Nathigean</span>
+                        </h1>
+                        <h2 class="text-2xl lg:text-3xl font-semibold text-slate-500 dark:text-gray-400 mb-6 h-10">
+                            Eu desenvolvo <span class="text-accent typing-cursor" id="typing-text"></span>
+                        </h2>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mt-8">
+                             <a href="#projects" onclick="playSound('click')" class="px-8 py-4 bg-brand-gradient text-white rounded-full font-bold shadow-xl shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-1 transition-all duration-300">
+                                Ver Portfólio
+                             </a>
+                             <a href="#services" onclick="playSound('click')" class="px-8 py-4 bg-white dark:bg-gray-800 text-dark dark:text-white border border-gray-200 dark:border-gray-700 rounded-full font-bold shadow-sm hover:border-primary hover:text-primary transition-all duration-300 flex items-center justify-center gap-2">
+                                <i class="fas fa-arrow-down"></i> Meus Serviços
+                             </a>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 relative w-full flex justify-center items-center reveal delay-200 py-10 lg:py-0">
+                        <div class="absolute w-[350px] h-[350px] lg:w-[600px] lg:h-[600px] bg-brand-gradient animate-morph opacity-50 z-0"></div>
+                        
+                        <div id="central-sun" onclick="checkEasterEgg()" class="relative z-20 w-[250px] h-[250px] lg:w-[350px] lg:h-[350px] rounded-full border-[8px] border-white dark:border-gray-700 shadow-2xl overflow-hidden flex justify-center items-center bg-white cursor-pointer hover:scale-105 transition-transform duration-300 select-none">
+                            <img src="https://png.pngtree.com/png-vector/20190613/ourlarge/pngtree-web-development-illustration-modern-can-be-used-for-landing-pages-web-png-image_1496220.jpg" class="w-full h-full object-cover pointer-events-none">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 active:opacity-100 transition-opacity">
+                                <span class="text-white font-bold" id="click-counter"></span>
+                            </div>
+                        </div>
+
+                        <div class="absolute inset-0 flex justify-center items-center z-30 pointer-events-none">
+                             <div class="absolute w-[500px] h-[500px] lg:w-[700px] lg:h-[700px] animate-spin-slow rounded-full border border-white/10">
+                                 <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-counter-spin-slow pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                     <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                         <img src="https://upload.wikimedia.org/wikipedia/commons/2/29/Postgresql_elephant.svg" class="w-10 h-10">
+                                     </div>
+                                 </div>
+                                 <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 animate-counter-spin-slow pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                    <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg" class="w-10 h-10">
+                                    </div>
+                                </div>
+                             </div>
+
+                             <div class="absolute w-[380px] h-[380px] lg:w-[520px] lg:h-[520px] animate-spin-medium rounded-full border border-white/10">
+                                <div class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 animate-counter-spin-medium pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                    <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg" class="w-9 h-9">
+                                    </div>
+                                </div>
+                                <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 animate-counter-spin-medium pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                    <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Node.js_logo.svg" class="w-9 h-9">
+                                    </div>
+                                </div>
+                            </div>
+
+                             <div class="absolute w-[280px] h-[280px] lg:w-[350px] lg:h-[350px] animate-spin-fast rounded-full border border-white/10">
+                                 <div class="absolute top-[15%] right-[15%] animate-counter-spin-fast pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                     <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                         <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Tailwind_CSS_Logo.svg" class="w-8 h-8">
+                                     </div>
+                                 </div>
+                                  <div class="absolute bottom-[15%] left-[15%] animate-counter-spin-fast pointer-events-auto cursor-pointer orbiter" onclick="explodeIcon(this)">
+                                    <div class="bg-white p-3 rounded-full shadow-lg border border-white/50 hover:scale-125 transition-transform">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png" class="w-8 h-8">
+                                    </div>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="services" class="py-20 relative">
+                    <div class="text-center mb-16 reveal">
+                        <span class="text-primary font-bold tracking-widest uppercase text-xs bg-purple-100 dark:bg-purple-900/30 px-3 py-1 rounded-full">O que eu faço</span>
+                        <h2 class="text-3xl md:text-5xl font-bold mt-4 text-dark dark:text-white">Soluções Especializadas</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div onclick="openServiceModal('tailwind')" class="service-card bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 relative overflow-hidden reveal cursor-pointer group">
+                            <div class="w-14 h-14 rounded-2xl bg-purple-50 dark:bg-gray-700 text-primary flex items-center justify-center text-2xl mb-6 group-hover:bg-primary group-hover:text-white transition-colors"><i class="fas fa-wind"></i></div>
+                            <h3 class="font-bold text-xl mb-3 text-dark dark:text-white">Tailwind CSS</h3>
+                            <p class="text-xs text-gray-500">Clique para ver detalhes</p>
+                        </div>
+                        <div onclick="openServiceModal('js')" class="service-card bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 relative overflow-hidden reveal delay-100 cursor-pointer group">
+                            <div class="w-14 h-14 rounded-2xl bg-yellow-50 dark:bg-gray-700 text-yellow-500 flex items-center justify-center text-2xl mb-6 group-hover:bg-yellow-500 group-hover:text-white transition-colors"><i class="fab fa-js"></i></div>
+                            <h3 class="font-bold text-xl mb-3 text-dark dark:text-white">JavaScript</h3>
+                             <p class="text-xs text-gray-500">Clique para ver detalhes</p>
+                        </div>
+                        <div onclick="openServiceModal('oracle')" class="service-card bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 relative overflow-hidden reveal delay-200 cursor-pointer group">
+                            <div class="w-14 h-14 rounded-2xl bg-red-50 dark:bg-gray-700 text-red-500 flex items-center justify-center text-2xl mb-6 group-hover:bg-red-500 group-hover:text-white transition-colors"><i class="fas fa-database"></i></div>
+                            <h3 class="font-bold text-xl mb-3 text-dark dark:text-white">Oracle & DB</h3>
+                             <p class="text-xs text-gray-500">Clique para ver detalhes</p>
+                        </div>
+                        <div onclick="openServiceModal('api')" class="service-card bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 relative overflow-hidden reveal delay-300 cursor-pointer group">
+                            <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-gray-700 text-blue-500 flex items-center justify-center text-2xl mb-6 group-hover:bg-blue-500 group-hover:text-white transition-colors"><i class="fas fa-network-wired"></i></div>
+                            <h3 class="font-bold text-xl mb-3 text-dark dark:text-white">APIs REST</h3>
+                             <p class="text-xs text-gray-500">Clique para ver detalhes</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="projects" class="py-20 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm rounded-[3rem] my-10 relative overflow-hidden">
+                    <div class="text-center mb-12 reveal">
+                        <span class="text-primary font-bold tracking-widest uppercase text-xs bg-purple-100 dark:bg-purple-900/30 px-3 py-1 rounded-full">Portfolio</span>
+                        <h2 class="text-3xl md:text-5xl font-bold mt-4 text-dark dark:text-white">Projetos em Destaque</h2>
+                    </div>
+
+                    <div class="relative group px-4 md:px-12 max-w-[1400px] mx-auto reveal delay-200">
+                        <button id="prevBtn" onclick="playSound('click')" class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-14 h-14 bg-white/90 dark:bg-gray-700/90 backdrop-blur-md rounded-full shadow-lg text-dark dark:text-white border border-gray-100 dark:border-gray-600 items-center justify-center hover:bg-primary hover:text-white hover:scale-110 transition-all duration-300"><i class="fas fa-chevron-left text-xl"></i></button>
+                        <button id="nextBtn" onclick="playSound('click')" class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-14 h-14 bg-white/90 dark:bg-gray-700/90 backdrop-blur-md rounded-full shadow-lg text-dark dark:text-white border border-gray-100 dark:border-gray-600 items-center justify-center hover:bg-primary hover:text-white hover:scale-110 transition-all duration-300"><i class="fas fa-chevron-right text-xl"></i></button>
+
+                        <div id="carouselTrack" class="flex gap-8 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-16 pt-8 px-4 scroll-smooth">
+                            <div class="spotlight-card min-w-[85vw] md:min-w-[420px] rounded-[2rem] shadow-lg overflow-hidden snap-center group/card cursor-pointer">
+                                <div class="spotlight-content">
+                                    <div class="h-64 w-full overflow-hidden relative">
+                                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110">
+                                    </div>
+                                    <div class="p-8">
+                                        <div class="flex gap-2 mb-4"><span class="px-3 py-1 bg-accent/10 text-accent text-xs font-bold rounded-full uppercase">Tailwind</span></div>
+                                        <h3 class="text-2xl font-bold text-dark dark:text-white mb-2">Landing Page Tech</h3>
+                                        <p class="text-gray-500 text-sm mb-6">Página de alta conversão.</p>
+                                        <a href="Landing Page Tech.html" onclick="teleport(event, this.href); playSound('click')" class="inline-flex items-center text-sm font-bold text-dark dark:text-white hover:text-primary transition-colors">Ver Projeto <i class="fas fa-arrow-right ml-2"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="spotlight-card min-w-[85vw] md:min-w-[420px] rounded-[2rem] shadow-lg overflow-hidden snap-center group/card cursor-pointer">
+                                <div class="spotlight-content">
+                                    <div class="h-64 w-full overflow-hidden relative">
+                                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110">
+                                    </div>
+                                    <div class="p-8">
+                                        <div class="flex gap-2 mb-4"><span class="px-3 py-1 bg-red-100 text-red-500 text-xs font-bold rounded-full uppercase">Oracle</span></div>
+                                        <h3 class="text-2xl font-bold text-dark dark:text-white mb-2">Sistema ERP Integrado</h3>
+                                        <p class="text-gray-500 text-sm mb-6">Gestão corporativa em tempo real.</p>
+                                        <a href="Sistema de Gestão ERP & Dashboard Integrado.html" onclick="teleport(event, this.href); playSound('click')" class="inline-flex items-center text-sm font-bold text-dark dark:text-white hover:text-primary transition-colors">Ver Projeto <i class="fas fa-arrow-right ml-2"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="spotlight-card min-w-[85vw] md:min-w-[420px] rounded-[2rem] shadow-lg overflow-hidden snap-center group/card cursor-pointer">
+                                <div class="spotlight-content">
+                                    <div class="h-64 w-full overflow-hidden relative">
+                                        <img src="https://cdn.prod.website-files.com/6475df10614983200b234b6b/672b56500d196f1559471ec3_multi-gateway-de-apis-por-que-essa-estrategia-e-cada-vez-mais-comum-nas-empresas.webp" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110">
+                                    </div>
+                                    <div class="p-8">
+                                        <div class="flex gap-2 mb-4"><span class="px-3 py-1 bg-yellow-100 text-yellow-600 text-xs font-bold rounded-full uppercase">API</span></div>
+                                        <h3 class="text-2xl font-bold text-dark dark:text-white mb-2">API Gateway Multi-Banco</h3>
+                                        <p class="text-gray-500 text-sm mb-6">Backend robusto para vendas.</p>
+                                        <a href="Backend Architecture.html" onclick="teleport(event, this.href); playSound('click')" class="inline-flex items-center text-sm font-bold text-dark dark:text-white hover:text-primary transition-colors">Ver Projeto <i class="fas fa-arrow-right ml-2"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="py-10 text-center border-t border-gray-200 dark:border-gray-700 mt-10">
+                <p class="text-gray-400 text-sm">&copy; 2024 Gabriel Nathigean.</p>
+            </footer>
+        </div>
+    </div> 
+
+    <div id="game-world" class="w-full min-h-screen bg-[#050505] text-white font-tech relative">
+        <div class="scanlines"><div class="scanline-bar"></div></div>
+        <div class="crt-vignette"></div>
+        <div class="retro-floor"></div>
+
+        <div class="absolute inset-0 pointer-events-none z-10 opacity-30">
+            <div class="absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full animate-pulse"></div>
+            <div class="absolute top-3/4 left-1/3 w-2 h-2 bg-[#39ff14] rounded-full animate-bounce"></div>
+            <div class="absolute top-1/2 right-1/4 w-1 h-1 bg-[#bc13fe] rounded-full animate-ping"></div>
+        </div>
+        
+        <header class="fixed top-0 w-full z-50 border-b border-[#39ff14]/30 bg-black/90 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2" onmouseenter="playSound('hover')">
+                    <i class="fas fa-ghost text-[#39ff14] text-3xl animate-pulse"></i>
+                    <h1 class="font-gamer text-2xl text-white tracking-widest glitch-text">GABRIEL<span class="text-[#bc13fe]">.RPG</span></h1>
+                </div>
+                <div class="hidden md:flex gap-6 text-xs font-gamer text-[#39ff14]/70">
+                    <span>HP: 100%</span>
+                    <span>MP: 100%</span>
+                    <span>EXP: 99.9%</span>
+                </div>
+                <button onclick="toggleGameMode(); playSound('click')" onmouseenter="playSound('hover')" class="border border-[#39ff14] px-4 py-2 rounded text-xs hover:bg-[#39ff14] hover:text-black transition-colors font-bold flex items-center gap-2 font-gamer shadow-[0_0_10px_#39ff14]">
+                    <i class="fas fa-arrow-left"></i> EXIT WORLD
+                </button>
+            </div>
+        </header>
+
+        <section class="pt-32 pb-16 px-6 text-center relative z-20">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#bc13fe]/20 blur-[100px] rounded-full pointer-events-none"></div>
+            <span class="inline-block px-4 py-1 border border-[#39ff14] text-[#39ff14] bg-black/50 rounded-full text-sm font-gamer mb-6 animate-pulse">SYSTEM READY</span>
+            <h1 class="text-5xl md:text-7xl font-gamer mb-6 uppercase text-white drop-shadow-[0_0_10px_rgba(57,255,20,0.8)] glitch-text" data-text="SELECT YOUR JOURNEY">
+                Selecione Sua <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-[#39ff14] to-[#04d9ff]">Jornada</span>
+            </h1>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-6 pb-20 space-y-8 relative z-20">
+            
+            <div class="border border-[#39ff14] bg-black/80 overflow-hidden rounded-xl shadow-[0_0_20px_rgba(57,255,20,0.2)] backdrop-blur-sm" onmouseenter="playSound('hover')">
+                <div onclick="toggleGameSection('l2-section'); playSound('click')" class="game-banner relative group" style="background-image: url('https://i.pinimg.com/originals/f6/8e/3c/f68e3c328909849208a63584824632f0.jpg'); --theme-color: #39ff14; --theme-color-glow: rgba(57,255,20,0.5);">
+                    <div class="absolute inset-0 flex items-center justify-between px-12 z-10">
+                        <div>
+                            <h2 class="text-4xl md:text-6xl font-gamer text-white drop-shadow-lg group-hover:text-[#39ff14] transition-colors glitch-text">LINEAGE II</h2>
+                            <p class="text-gray-300 font-tech tracking-wider mt-2 bg-black/50 inline-block px-2">INTERLUDE | HIGH FIVE | GRAND CRUSADE</p>
+                        </div>
+                        <i class="fas fa-chevron-down text-4xl text-white transition-transform duration-500 transform group-hover:scale-125" id="icon-l2-section"></i>
+                    </div>
+                </div>
+                
+                <div id="l2-section" class="game-projects-container bg-[#050505] border-t border-[#333]">
+                    <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="gamer-card group relative overflow-hidden rounded-lg border border-gray-800 bg-black transition-all duration-300 hover:border-[#39ff14]" onmouseenter="playSound('hover')">
+                            <div class="h-48 overflow-hidden relative">
+                                <img src="https://unsimpleworld.com/portfolio/website-template-design-lineage-2-l2.club-v2/L2.Club-lineage-2-home.jpg" class="w-full h-full object-cover object-top">
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-gamer text-xl text-white mb-2">L2 Grand Crusade</h3>
+                                <p class="text-gray-400 text-sm mb-4">Template moderno com sistema de ranking e status ao vivo.</p>
+                                <button onclick="inspectItem('l2_crusade'); playSound('click')" class="w-full py-2 bg-[#39ff14]/10 border border-[#39ff14] text-[#39ff14] hover:bg-[#39ff14] hover:text-black font-bold text-sm">
+                                    <i class="fas fa-eye"></i> INSPECIONAR
+                                </button>
+                            </div>
+                        </div>
+                        <div class="gamer-card group relative overflow-hidden rounded-lg border border-gray-800 bg-black transition-all duration-300 hover:border-[#39ff14]" onmouseenter="playSound('hover')">
+                            <div class="h-48 overflow-hidden relative">
+                                <img src="https://i.pinimg.com/originals/2d/4e/82/2d4e82f5c7f8b9c8b8b8b8b8b8b8b8b8.jpg" class="w-full h-full object-cover object-top">
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-gamer text-xl text-white mb-2">Interlude Classic</h3>
+                                <p class="text-gray-400 text-sm mb-4">Design nostálgico otimizado para servidores PvP.</p>
+                                <button onclick="inspectItem('l2_interlude'); playSound('click')" class="w-full py-2 bg-[#39ff14]/10 border border-[#39ff14] text-[#39ff14] hover:bg-[#39ff14] hover:text-black font-bold text-sm">
+                                    <i class="fas fa-eye"></i> INSPECIONAR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border border-[#bc13fe] bg-black/80 overflow-hidden rounded-xl shadow-[0_0_20px_rgba(188,19,254,0.2)] backdrop-blur-sm" onmouseenter="playSound('hover')">
+                <div onclick="toggleGameSection('mu-section'); playSound('click')" class="game-banner relative group" style="background-image: url('https://wallpapers.com/images/hd/mu-online-dark-knight-swords-72q0w5h7q0w5h7q0.jpg'); --theme-color: #bc13fe; --theme-color-glow: rgba(188,19,254,0.5);">
+                    <div class="absolute inset-0 flex items-center justify-between px-12 z-10">
+                        <div>
+                            <h2 class="text-4xl md:text-6xl font-gamer text-white drop-shadow-lg group-hover:text-[#bc13fe] transition-colors glitch-text">MU ONLINE</h2>
+                            <p class="text-gray-300 font-tech tracking-wider mt-2 bg-black/50 inline-block px-2">SEASON 6 | SEASON 18 | 97D</p>
+                        </div>
+                        <i class="fas fa-chevron-down text-4xl text-white transition-transform duration-500 transform group-hover:scale-125" id="icon-mu-section"></i>
+                    </div>
+                </div>
+                
+                <div id="mu-section" class="game-projects-container bg-[#050505] border-t border-[#333]">
+                    <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="gamer-card group relative overflow-hidden rounded-lg border border-gray-800 bg-black transition-all duration-300 hover:border-[#bc13fe]" onmouseenter="playSound('hover')">
+                            <div class="h-48 overflow-hidden relative">
+                                <img src="https://image.webzen.com/mu/event/2021/season16part1/images/media_w.jpg" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-gamer text-xl text-white mb-2">Season 18 Dark</h3>
+                                <p class="text-gray-400 text-sm mb-4">WebEngine compatível. Módulos de Reset e Shop.</p>
+                                <button onclick="inspectItem('mu_s18'); playSound('click')" class="w-full py-2 bg-[#bc13fe]/10 border border-[#bc13fe] text-[#bc13fe] hover:bg-[#bc13fe] hover:text-white font-bold text-sm">
+                                    <i class="fas fa-eye"></i> INSPECIONAR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border border-[#04d9ff] bg-black/80 overflow-hidden rounded-xl shadow-[0_0_20px_rgba(4,217,255,0.2)] backdrop-blur-sm" onmouseenter="playSound('hover')">
+                <div onclick="toggleGameSection('aion-section'); playSound('click')" class="game-banner relative group" style="background-image: url('https://mmos.com/wp-content/uploads/2021/06/aion-classic-banner.jpg'); --theme-color: #04d9ff; --theme-color-glow: rgba(4,217,255,0.5);">
+                    <div class="absolute inset-0 flex items-center justify-between px-12 z-10">
+                        <div>
+                            <h2 class="text-4xl md:text-6xl font-gamer text-white drop-shadow-lg group-hover:text-[#04d9ff] transition-colors glitch-text">AION / WOW</h2>
+                            <p class="text-gray-300 font-tech tracking-wider mt-2 bg-black/50 inline-block px-2">CLASSIC | RETAIL | CUSTOM</p>
+                        </div>
+                        <i class="fas fa-chevron-down text-4xl text-white transition-transform duration-500 transform group-hover:scale-125" id="icon-aion-section"></i>
+                    </div>
+                </div>
+                
+                <div id="aion-section" class="game-projects-container bg-[#050505] border-t border-[#333]">
+                    <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="gamer-card group relative overflow-hidden rounded-lg border border-gray-800 bg-black transition-all duration-300 hover:border-[#04d9ff]" onmouseenter="playSound('hover')">
+                            <div class="h-48 overflow-hidden relative">
+                                <img src="https://mmos.com/wp-content/uploads/2021/06/aion-classic-banner.jpg" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-gamer text-xl text-white mb-2">Aion Portal 4.0</h3>
+                                <p class="text-gray-400 text-sm mb-4">Slider de classes e feed de notícias automático.</p>
+                                <button onclick="inspectItem('aion_portal'); playSound('click')" class="w-full py-2 bg-[#04d9ff]/10 border border-[#04d9ff] text-[#04d9ff] hover:bg-[#04d9ff] hover:text-black font-bold text-sm">
+                                    <i class="fas fa-eye"></i> INSPECIONAR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <div id="gamer-modal" class="fixed inset-0 z-[100002] hidden flex items-center justify-center p-4 bg-black/90">
+        <div class="bg-[#050505] border border-[#39ff14] p-0 w-full max-w-6xl relative shadow-[0_0_100px_rgba(57,255,20,0.15)] flex flex-col md:flex-row h-[85vh] overflow-hidden rounded-lg transition-colors duration-500" id="modal-border">
+            
+            <div class="w-full md:w-2/3 bg-black relative border-r border-[#333] preview-window group">
+                <div class="screen-overlay"></div>
+                <div class="absolute top-4 left-4 z-20 bg-red-600 text-white text-xs font-bold px-3 py-1 animate-pulse font-gamer">LIVE PREVIEW</div>
+                <div class="w-full h-full overflow-hidden relative">
+                     <img id="gm-img" src="" class="scrolling-image">
+                </div>
+            </div>
+            
+            <div class="w-full md:w-1/3 p-8 bg-[#0a0a0a] font-tech text-gray-300 flex flex-col relative z-20">
+                <div class="flex justify-between items-start border-b border-[#333] pb-4 mb-6">
+                    <div>
+                        <h2 id="gm-name" class="text-3xl text-white font-gamer mb-1 glitch-text"></h2>
+                        <span class="text-xs text-white border border-white px-2 py-0.5 rounded" id="gm-badge">PREMIUM</span>
+                    </div>
+                    <button onclick="closeGamerModal(); playSound('click')" class="text-gray-500 hover:text-white text-2xl"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="flex-grow space-y-6">
+                    <p id="gm-desc" class="text-sm text-gray-400 leading-relaxed"></p>
+                    <div class="space-y-4 p-4 bg-black/50 rounded border border-[#222]">
+                        <div>
+                            <div class="flex justify-between text-xs text-gray-400 mb-1 font-bold"><span>VELOCIDADE</span><span>99/100</span></div>
+                            <div class="stats-bar"><div class="stats-fill w-[99%] bg-white shadow-[0_0_10px_white]"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs text-gray-400 mb-1 font-bold"><span>SEGURANÇA</span><span>100/100</span></div>
+                            <div class="stats-bar"><div class="stats-fill w-[100%] bg-white shadow-[0_0_10px_white]"></div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-auto pt-6">
+                    <a href="https://wa.me/5587981215180" target="_blank" onclick="playSound('click')" id="gm-btn" class="block w-full py-4 bg-white text-black font-bold text-center hover:scale-[1.02] transition-all font-gamer shadow-[0_0_20px_rgba(255,255,255,0.4)] clip-path-polygon text-lg">
+                        ADQUIRIR PROJETO <i class="fas fa-chevron-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="service-modal" class="fixed inset-0 z-[100005] bg-transparent p-0 w-full h-full flex items-center justify-center backdrop-blur-sm hidden">
+        <div class="bg-white dark:bg-gray-900 rounded-[2rem] shadow-2xl w-[90%] max-w-2xl overflow-hidden border border-gray-100 dark:border-gray-700 relative animate-[morph_0.3s_ease-out]">
+            
+            <button onclick="closeServiceModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/50 rounded-full flex items-center justify-center hover:bg-white transition shadow"><i class="fas fa-times text-dark"></i></button>
+            
+            <div class="h-48 bg-brand-gradient relative flex items-center justify-center overflow-hidden">
+                <img src="https://png.pngtree.com/png-vector/20190613/ourlarge/pngtree-web-development-illustration-modern-can-be-used-for-landing-pages-web-png-image_1496220.jpg" class="absolute w-full h-full object-cover opacity-20 mix-blend-overlay">
+                <i id="sm-icon" class="fas fa-code text-6xl text-white service-icon-float relative z-10 drop-shadow-lg"></i>
+            </div>
+            
+            <div class="p-8">
+                <h2 id="sm-title" class="text-3xl font-bold text-dark dark:text-white mb-4">Título do Serviço</h2>
+                <div id="sm-content" class="text-gray-600 dark:text-gray-300 space-y-4 text-lg leading-relaxed">
+                    </div>
+                <div class="mt-8 flex justify-end">
+                    <button onclick="closeServiceModal()" class="px-6 py-2 bg-gray-100 dark:bg-gray-800 text-dark dark:text-white rounded-full font-bold hover:bg-primary hover:text-white transition">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+
+    <script>
+        // --- GERADOR DE EFEITOS SONOROS (WEB AUDIO API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'hover') {
+                // Som futurista rápido
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(400, now + 0.05);
+                gainNode.gain.setValueAtTime(0.05, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } else if (type === 'explosion') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, now);
+                osc.frequency.exponentialRampToValueAtTime(10, now + 0.5);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'powerup') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(800, now + 0.3);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        // --- LÓGICA DO EASTER EGG (DARK MODE) ---
+        let easterEggClicks = 0;
+        let easterEggTimer;
+
+        function checkEasterEgg() {
+            easterEggClicks++;
+            playSound('click');
+            
+            const counter = document.getElementById('click-counter');
+            if(counter) {
+                counter.innerText = `${easterEggClicks}/5`;
+                counter.parentElement.classList.remove('opacity-0');
+                setTimeout(() => counter.parentElement.classList.add('opacity-0'), 500);
+            }
+
+            clearTimeout(easterEggTimer);
+            easterEggTimer = setTimeout(() => { easterEggClicks = 0; }, 1000);
+
+            if (easterEggClicks === 5) {
+                document.documentElement.classList.toggle('dark');
+                playSound('powerup');
+                easterEggClicks = 0;
+            }
+        }
+
+        // --- LÓGICA DE EXPLOSÃO DOS ÍCONES ---
+        function explodeIcon(element) {
+            if(element.classList.contains('exploded-icon')) return;
+
+            playSound('explosion');
+            
+            element.classList.add('exploded-icon');
+            
+            setTimeout(() => {
+                element.classList.remove('exploded-icon');
+                element.style.opacity = '0';
+                setTimeout(() => element.style.opacity = '1', 100);
+            }, 2000);
+        }
+
+        // --- LÓGICA DO GAME MODE ---
+        let isGameMode = false;
+        function toggleGameMode() {
+            const layer = document.getElementById('transition-layer');
+            const normal = document.getElementById('normal-world');
+            const game = document.getElementById('game-world');
+            const bgMusic = document.getElementById('bg-music-gamer');
+            
+            layer.classList.add('active');
+            
+            setTimeout(() => {
+                window.scrollTo(0,0);
+                if (!isGameMode) {
+                    normal.style.display = 'none';
+                    game.style.display = 'block';
+                    isGameMode = true;
+                    bgMusic.volume = 0.3;
+                    bgMusic.play().catch(e => console.log("Áudio bloqueado pelo browser até interação"));
+                } else {
+                    game.style.display = 'none';
+                    normal.style.display = 'block';
+                    isGameMode = false;
+                    bgMusic.pause();
+                    bgMusic.currentTime = 0;
+                }
+                setTimeout(() => layer.classList.remove('active'), 500);
+            }, 500);
+        }
+
+        // --- NOVO: LÓGICA DO MODAL DE SERVIÇOS ---
+        const serviceData = {
+            'tailwind': {
+                title: 'Tailwind CSS Specialist',
+                icon: 'fas fa-wind',
+                content: `<p>Desenvolvo interfaces pixel-perfect utilizando a abordagem <b>Utility-First</b> do Tailwind. Isso garante sites extremamente leves, responsivos e fáceis de manter.</p>
+                          <ul class="list-disc pl-5 mt-2">
+                            <li>Configuração avançada de temas e plugins.</li>
+                            <li>Otimização com PurgeCSS para performance máxima.</li>
+                            <li>Animações fluidas e Dark Mode nativo.</li>
+                          </ul>`
+            },
+            'js': {
+                title: 'JavaScript Moderno (ES6+)',
+                icon: 'fab fa-js',
+                content: `<p>Domínio completo da linguagem da web. Crio interatividade complexa sem depender de bibliotecas pesadas (Vanilla JS) ou utilizando frameworks modernos.</p>
+                          <ul class="list-disc pl-5 mt-2">
+                            <li>Manipulação avançada do DOM.</li>
+                            <li>Programação Assíncrona (Async/Await, Promises).</li>
+                            <li>Single Page Applications (SPAs) dinâmicas.</li>
+                          </ul>`
+            },
+            'oracle': {
+                title: 'Banco de Dados & Oracle',
+                icon: 'fas fa-database',
+                content: `<p>Expertise em backend robusto. Gerencio grandes volumes de dados e otimizo queries para garantir que seu sistema nunca trave, mesmo com alto tráfego.</p>
+                          <ul class="list-disc pl-5 mt-2">
+                            <li>PL/SQL, Stored Procedures e Triggers.</li>
+                            <li>Modelagem de dados relacional.</li>
+                            <li>Integração de legados com sistemas web modernos.</li>
+                          </ul>`
+            },
+            'api': {
+                title: 'APIs RESTful & Integrações',
+                icon: 'fas fa-network-wired',
+                content: `<p>Conecto seu negócio ao mundo. Desenvolvo e consumo APIs seguras para integrar sistemas de pagamento, ERPs, CRMs e muito mais.</p>
+                          <ul class="list-disc pl-5 mt-2">
+                            <li>Autenticação segura (JWT, OAuth).</li>
+                            <li>Documentação Swagger/OpenAPI.</li>
+                            <li>Arquitetura de microsserviços escalável.</li>
+                          </ul>`
+            }
+        };
+
+        function openServiceModal(serviceId) {
+            const data = serviceData[serviceId];
+            if(!data) return;
+
+            document.getElementById('sm-title').innerText = data.title;
+            document.getElementById('sm-content').innerHTML = data.content;
+            
+            const iconEl = document.getElementById('sm-icon');
+            iconEl.className = `text-6xl text-white service-icon-float relative z-10 drop-shadow-lg ${data.icon}`;
+            
+            const modal = document.getElementById('service-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            playSound('click');
+        }
+
+        function closeServiceModal() {
+            const modal = document.getElementById('service-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- SISTEMA DE ACORDEÃO (EXPANDIR JOGOS) ---
+        function toggleGameSection(id) {
+            const container = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            
+            if (container.classList.contains('open')) {
+                container.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                document.querySelectorAll('.game-projects-container').forEach(el => {
+                    el.classList.remove('open');
+                });
+                document.querySelectorAll('.fa-chevron-down').forEach(el => {
+                    el.style.transform = 'rotate(0deg)';
+                });
+
+                container.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // --- DADOS DOS PROJETOS ---
+        const projectData = {
+            'l2_crusade': { 
+                title: 'L2 Grand Crusade', 
+                desc: 'Template premium com design imersivo. A prévia demonstra o fluxo completo da página inicial, incluindo área de notícias, status do servidor e rodapé temático.', 
+                img: 'https://unsimpleworld.com/portfolio/website-template-design-lineage-2-l2.club-v2/L2.Club-lineage-2-home.jpg',
+                color: '#39ff14' 
+            },
+            'l2_interlude': {
+                title: 'Interlude Classic',
+                desc: 'Ideal para servidores Low Rate. Design limpo, foco em informações e cadastro rápido.',
+                img: 'https://i.pinimg.com/originals/2d/4e/82/2d4e82f5c7f8b9c8b8b8b8b8b8b8b8b8.jpg',
+                color: '#39ff14'
+            },
+            'mu_s18': { 
+                title: 'Mu Online S18', 
+                desc: 'Interface moderna compatível com WebEngine. Módulos de Reset, Master Reset e Leilão de itens integrados.', 
+                img: 'https://image.webzen.com/mu/event/2021/season16part1/images/media_w.jpg',
+                color: '#bc13fe' 
+            },
+            'aion_portal': { 
+                title: 'Aion Portal 4.0', 
+                desc: 'Portal responsivo focado em conversão de downloads. Slider de classes animado e feed de notícias.', 
+                img: 'https://mmos.com/wp-content/uploads/2021/06/aion-classic-banner.jpg',
+                color: '#04d9ff' 
+            }
+        };
+
+        function inspectItem(id) {
+            const data = projectData[id];
+            if(!data) return;
+
+            document.getElementById('gm-name').innerText = data.title;
+            document.getElementById('gm-desc').innerText = data.desc;
+            const imgElement = document.getElementById('gm-img');
+            imgElement.src = data.img;
+
+            const modalBorder = document.getElementById('modal-border');
+            const badge = document.getElementById('gm-badge');
+            const btn = document.getElementById('gm-btn');
+            
+            modalBorder.style.borderColor = data.color;
+            modalBorder.style.boxShadow = `0 0 100px ${data.color}20`;
+            badge.style.color = data.color;
+            badge.style.borderColor = data.color;
+            btn.style.backgroundColor = data.color;
+            
+            // CORREÇÃO DA ANIMAÇÃO:
+            // 1. Desliga a animação
+            imgElement.style.animation = 'none';
+            // 2. Força o navegador a recalcular o layout (reflow)
+            imgElement.offsetHeight; 
+            // 3. Religa a animação com um leve atraso para garantir o restart visual
+            setTimeout(() => {
+                imgElement.style.animation = 'scrollSite 20s linear infinite alternate';
+            }, 50);
+
+            document.getElementById('gamer-modal').classList.remove('hidden');
+        }
+        function closeGamerModal() {
+            document.getElementById('gamer-modal').classList.add('hidden');
+        }
+
+        // --- SCRIPTS ORIGINAIS ---
+        function teleport(event, url) {
+            event.preventDefault();
+            const warp = document.getElementById('warp-effect');
+            const layer = document.getElementById('teleport-layer');
+            warp.classList.add('active');
+            setTimeout(() => layer.classList.add('active'), 100);
+            setTimeout(() => window.location.href = url, 800);
+        }
+
+        const track = document.getElementById('carouselTrack');
+        if(track){
+            track.addEventListener('mousemove', e => {
+                const cards = document.getElementsByClassName("spotlight-card");
+                for(const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty("--x", `${e.clientX - rect.left}px`);
+                    card.style.setProperty("--y", `${e.clientY - rect.top}px`);
+                }
+            });
+            document.getElementById('nextBtn').onclick = () => track.scrollBy({ left: 440, behavior: 'smooth' });
+            document.getElementById('prevBtn').onclick = () => track.scrollBy({ left: -440, behavior: 'smooth' });
+        }
+
+        const textElement = document.getElementById('typing-text');
+        const phrases = ['Websites Incríveis', 'Aplicações Robustas', 'Soluções em Banco de Dados'];
+        let phraseIndex = 0; let charIndex = 0; let isDeleting = false;
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            if (isDeleting) { textElement.textContent = currentPhrase.substring(0, charIndex - 1); charIndex--; }
+            else { textElement.textContent = currentPhrase.substring(0, charIndex + 1); charIndex++; }
+            if (!isDeleting && charIndex === currentPhrase.length) { isDeleting = true; setTimeout(type, 2000); }
+            else if (isDeleting && charIndex === 0) { isDeleting = false; phraseIndex = (phraseIndex + 1) % phrases.length; setTimeout(type, 500); }
+            else { setTimeout(type, isDeleting ? 50 : 100); }
+        }
+        document.addEventListener('DOMContentLoaded', type);
+
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                if (reveals[i].getBoundingClientRect().top < window.innerHeight - 150) reveals[i].classList.add("active");
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+    </script>
+</body>
+</html>

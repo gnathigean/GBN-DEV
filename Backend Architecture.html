@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Architecture | Gabriel Nathigean</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        primary: '#8e44ad', secondary: '#c03990', accent: '#00d2d3', dark: '#1e293b', light: '#64748b',
+                    },
+                    backgroundImage: { 'brand-gradient': 'linear-gradient(135deg, #c03990 0%, #8e44ad 100%)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(rgba(142, 68, 173, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(142, 68, 173, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        .code-block {
+            font-family: 'Fira Code', monospace;
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body class="bg-grid text-dark overflow-x-hidden selection:bg-primary selection:text-white">
+
+    <header class="fixed top-0 left-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2 text-light hover:text-primary transition-colors group">
+                <i class="fas fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                <span class="font-semibold text-sm md:text-base">Voltar ao Portfólio</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-brand-gradient flex items-center justify-center text-white shadow-sm">
+                    <i class="fas fa-server text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-24 pb-20">
+        
+        <section class="max-w-7xl mx-auto px-6 mb-12">
+            <div class="h-[50vh] md:h-[60vh] rounded-[2rem] md:rounded-[3rem] overflow-hidden shadow-2xl relative">
+                <img src="https://assets.apidog.com/blog/2024/07/api-gateway-cover.png " alt="Backend Server" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/50 to-transparent"></div>
+                <div class="absolute bottom-0 left-0 p-6 md:p-16 text-white w-full">
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <span class="px-4 py-1.5 bg-blue-600/80 backdrop-blur-sm text-white text-xs font-bold rounded-full uppercase">Python Flask</span>
+                        <span class="px-4 py-1.5 bg-red-600/80 backdrop-blur-sm text-white text-xs font-bold rounded-full uppercase">Oracle DB</span>
+                        <span class="px-4 py-1.5 bg-blue-400/80 backdrop-blur-sm text-dark text-xs font-bold rounded-full uppercase">PostgreSQL</span>
+                    </div>
+                    <h1 class="text-3xl md:text-6xl font-extrabold leading-tight mb-4">Gateway de Integração Multi-Banco</h1>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            
+            <div class="md:col-span-2 flex flex-col gap-8 md:gap-12">
+                
+                <div>
+                    <h2 class="text-2xl font-bold text-dark mb-4 flex items-center gap-3">
+                        <i class="fas fa-network-wired text-primary"></i> Arquitetura do Sistema
+                    </h2>
+                    <p class="text-light leading-relaxed text-base md:text-lg">
+                        Desenvolvi uma camada de serviços backend utilizando <b>Python (Flask)</b> para unificar o acesso a dados de três fontes distintas: um ERP Oracle legado, um banco PostgreSQL fiscal e um banco secundário de inventário. Esta arquitetura atua como um <b>API Gateway</b>, normalizando dados e oferecendo endpoints RESTful rápidos e seguros para o frontend, eliminando a necessidade de conexões diretas complexas.
+                    </p>
+                </div>
+
+                 <div>
+                    <h2 class="text-2xl font-bold text-dark mb-4 flex items-center gap-3">
+                        <i class="fas fa-cogs text-primary"></i> Desafios Técnicos & Soluções
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                            <h3 class="font-bold text-red-500 mb-2 flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> Concorrência & Performance</h3>
+                            <p class="text-light text-sm mb-3">O banco Oracle sofria com lentidão devido ao alto volume de requisições simultâneas de relatórios pesados.</p>
+                            <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                <p class="text-green-600 font-bold text-xs uppercase mb-1">Solução Aplicada:</p>
+                                <p class="text-gray-600 text-sm">Implementei <b>Connection Pooling</b> (`cx_Oracle.SessionPool`) para gerenciar e reutilizar conexões eficientemente, reduzindo o *overhead* de conexão em <b>90%</b>.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                            <h3 class="font-bold text-red-500 mb-2 flex items-center gap-2"><i class="fas fa-shield-alt"></i> Segurança de Dados</h3>
+                            <p class="text-light text-sm mb-3">Acesso direto aos bancos expunha credenciais e permitia queries não otimizadas.</p>
+                            <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                <p class="text-green-600 font-bold text-xs uppercase mb-1">Solução Aplicada:</p>
+                                <p class="text-gray-600 text-sm">Criei uma camada de autenticação via <b>JWT (JSON Web Tokens)</b> com hash de senhas (`pbkdf2_sha256`), garantindo que apenas usuários autorizados acessem os endpoints sensíveis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold text-dark mb-6 flex items-center gap-3">
+                        <i class="fas fa-code text-primary"></i> Exemplo de Otimização SQL
+                    </h2>
+                    <div class="bg-gray-900 rounded-xl p-4 overflow-x-auto shadow-lg border border-gray-700">
+                        <pre class="code-block text-xs md:text-sm">
+<span class="text-purple-400">WITH</span> Filtro_Notas <span class="text-purple-400">AS</span> (
+    <span class="text-blue-400">SELECT</span> <span class="text-green-400">/*+ MATERIALIZE */</span>
+        nf.codi_emp, nf.nume_nfe, ...
+    <span class="text-blue-400">FROM</span> nfentra nf
+    <span class="text-blue-400">WHERE</span> nf.drec_nfe >= TO_DATE(<span class="text-yellow-300">'01/01/2025'</span>, 'DD/MM/YYYY')
+),
+Lotes_Unicos <span class="text-purple-400">AS</span> ( ... )
+<span class="text-blue-400">SELECT</span> * <span class="text-blue-400">FROM</span> Saldos_Agregados ...</pre>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">Uso de CTEs e Hints (Materialize) para otimizar queries complexas no Oracle.</p>
+                </div>
+
+            </div>
+
+            <div class="flex flex-col gap-8">
+                
+                <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-card border border-gray-100">
+                    <h3 class="font-bold text-lg mb-6 text-dark">Stack Backend</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-3 py-2 bg-gray-50 border border-gray-200 text-light text-sm font-bold rounded-full flex items-center gap-2"><i class="fab fa-python text-blue-500"></i> Python 3.10+</span>
+                        <span class="px-3 py-2 bg-gray-50 border border-gray-200 text-light text-sm font-bold rounded-full flex items-center gap-2"><i class="fas fa-flask text-gray-700"></i> Flask REST</span>
+                        <span class="px-3 py-2 bg-red-50 border border-red-200 text-red-600 text-sm font-bold rounded-full flex items-center gap-2"><i class="fas fa-database"></i> Oracle CX</span>
+                        <span class="px-3 py-2 bg-blue-50 border border-blue-200 text-blue-600 text-sm font-bold rounded-full flex items-center gap-2"><i class="fas fa-database"></i> Psycopg2</span>
+                        <span class="px-3 py-2 bg-yellow-50 border border-yellow-200 text-yellow-600 text-sm font-bold rounded-full flex items-center gap-2"><i class="fas fa-key"></i> JWT Auth</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-[2rem] shadow-card border border-gray-100">
+                    <h3 class="font-bold text-lg mb-4 text-dark">Serviços Microserviços</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 text-xs font-bold">OR</div>
+                            <div>
+                                <h4 class="font-bold text-sm text-dark">Service Oracle</h4>
+                                <p class="text-xs text-gray-500">Consultas de estoque, notas fiscais e auditoria de senhas.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 text-xs font-bold">PG</div>
+                            <div>
+                                <h4 class="font-bold text-sm text-dark">Service Fiscal</h4>
+                                <p class="text-xs text-gray-500">Análise de XMLs, eventos MDFe e custos de entrada.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 text-xs font-bold">AU</div>
+                            <div>
+                                <h4 class="font-bold text-sm text-dark">Auth Service</h4>
+                                <p class="text-xs text-gray-500">Gestão centralizada de usuários e permissões.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-brand-gradient p-6 md:p-8 rounded-[2rem] shadow-xl text-white text-center">
+                    <h3 class="font-bold text-xl mb-4">Performance é prioridade?</h3>
+                    <p class="text-white/80 text-sm mb-6">Posso otimizar seu legado com uma camada de API moderna.</p>
+                    <a href="https://wa.me/5587981215180" target="_blank" class="block w-full py-3 bg-white text-primary font-bold rounded-full hover:scale-105 transition-transform shadow-md">
+                        <i class="fab fa-whatsapp mr-2"></i> Fale Comigo
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 text-light border-t border-gray-200">
+        <p class="text-sm">&copy; 2024 Gabriel Nathigean.</p>
+    </footer>
+
+</body>
+</html>
